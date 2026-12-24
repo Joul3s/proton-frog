@@ -307,6 +307,7 @@ function eat(l){const p=G.p;if(l.k==='protein'){if(G.pow<8){G.pow++;txt(p.x,p.y-
   else if(l.k==='creatine'){G.cre=8;txt(p.x,p.y-46,'Overdrive!','#c3c5ff');S.up()}
   else{G.score+=50;S.eat();if(++G.food>=15){G.food=0;if(G.burst<5)G.burst++;txt(p.x,p.y-46,'Burst charged','#fff6ec');S.up()}}}
 
+const SPEED=.85; // pace of the whole game: 1 is the original speed
 const HITB=17; // how close a bomb must come to hurt
 // ---------- update ----------
 function spot(b){const T=G.wt,m=W/2;switch(b.k){
@@ -327,7 +328,7 @@ function update(dt){
   G.t+=dt;G.wt+=dt;const p=G.p,L=D();
   if(bannerT>0&&(bannerT-=dt)<=0)$('banner').classList.remove('on');
   // frog follows the thumb
-  const ox=p.x,f=1-Math.exp(-dt*22);let dx=(p.tx-p.x)*f,dy=(p.ty-p.y)*f;const m=Math.hypot(dx,dy),cap=1500*dt;if(m>cap){dx*=cap/m;dy*=cap/m}
+  const ox=p.x,f=1-Math.exp(-dt*22/SPEED);let dx=(p.tx-p.x)*f,dy=(p.ty-p.y)*f;const m=Math.hypot(dx,dy),cap=1500*dt/SPEED;if(m>cap){dx*=cap/m;dy*=cap/m}
   p.x=clamp(p.x+dx,18,W-18);p.y=clamp(p.y+dy,110,H-34);p.tilt+=(clamp((p.x-ox)/dt/900,-.4,.4)-p.tilt)*.2;p.inv=Math.max(0,p.inv-dt);G.cre=Math.max(0,G.cre-dt);G.shake=Math.max(0,G.shake-dt*1.6);
   // gun
   if((G.fire-=dt)<=0){G.fire=G.cre>0?.085:.165;const[,s,d,b]=GUN[G.pow-1];let pv=null;for(const[o,v]of b){const q={x:p.x+o,y:p.y-38,vx:v,s,d,pc:G.cre>0?2:0,ln:pv};G.shots.push(q);pv=q}S.zap()}
@@ -413,7 +414,7 @@ function titleStep(t){const ct=(document.querySelector('#title .card').offsetTop
 // ---------- loop ----------
 let last=0,uiB=-1;
 function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.034,(ms-last)/1000||.016);last=ms;
-  if(G.st==='play'){update(dt);music()}else if(G.st==='title'){G.t+=dt;titleStep(calm?0:G.t)}else if(G.st==='saved'){G.t+=dt;G.p.x=W/2+Math.sin(G.t)*40;G.p.y=Math.max(120,H*.16)+Math.sin(G.t*2)*5;G.p.inv=0}else fxStep(dt);
+  if(G.st==='play'){update(dt*SPEED);music()}else if(G.st==='title'){G.t+=dt;titleStep(calm?0:G.t)}else if(G.st==='saved'){G.t+=dt;G.p.x=W/2+Math.sin(G.t)*40;G.p.y=Math.max(120,H*.16)+Math.sin(G.t*2)*5;G.p.inv=0}else fxStep(dt);
   if(uiB!==G.burst){uiB=G.burst;$('nBurst').textContent=uiB;$('bBurst').classList.toggle('off',!uiB)}
   draw(G.t,G.st==='pause'?0:dt)}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(3,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;K=cv.width/W;H=cv.height/K;paintBG(G.lvl);G.p.ty=Math.min(G.p.ty,H-60);if(G.st==='title')titleScene()}
@@ -436,11 +437,11 @@ $('bMain').onclick=()=>{audio();G.st==='pause'?show('play'):G.st==='win'?begin(0
 $('bAlt').onclick=()=>{G.run=null;show('title')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',pause);
 
-$('items').innerHTML=[['carrot','Carrot','Charges burst'],['protein','Protein bar','Upgrades gun'],['creatine','Creatine','Overdrive, 8 s'],['wrist','Injured wrist','Costs a life'],['ankle','Injured ankle','Costs a life']].map(([k,n,d],i)=>`<li${i>2?' class="bad"':''}><img alt="" src="${IT[k].toDataURL()}"><b>${n}</b>${d}</li>`).join('');
+$('items').innerHTML=[['carrot','Carrot','Charges burst'],['protein','Protein bar','Upgrades gun'],['creatine','Creatine','Overdrive, 9 s'],['wrist','Injured wrist','Costs a life'],['ankle','Injured ankle','Costs a life']].map(([k,n,d],i)=>`<li${i>2?' class="bad"':''}><img alt="" src="${IT[k].toDataURL()}"><b>${n}</b>${d}</li>`).join('');
 function start(d){mute();size();new ResizeObserver(size).observe(cv);if(d&&d.run){const r=d.run;begin(r.lvl,r);G.p.ty=H-130;pause()}else show('title');linkCloud();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:G.st==='play'||G.st==='pause'?G.run:null}));
 hot?.ready?hot.ready(start):start(hot?.data);
-navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+{const w=navigator.serviceWorker,had=!!w?.controller;w?.register('sw.js').catch(()=>{});w?.addEventListener('controllerchange',()=>{if(had&&G.st==='title')location.reload()})}navigator.storage?.persist?.().catch(()=>{});
 </script>
 </body>
 </html>
