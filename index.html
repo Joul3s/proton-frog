@@ -264,7 +264,7 @@ const CORES=[
  {n:'Neutron bouncer',s:'Neutron',d:'Bounces off walls and bees. Hits ghosts even when they fade.',best:'Ghost bees, scattered bees',c:40,at:11}];
 const core=()=>meta.gun?meta.lb:meta.la, mk=()=>1+(meta['c'+core()]-1)*.2, upCost=k=>[0,25,45][meta['c'+k]]||0;
 function fireGun(dt,hv){const p=G.p,k=core(),[,s,d,b]=GUN[G.pow-1],B=b.length*d*hv*mk(),fast=(G.cre>0?.085:.165)*(1-pk('rapid')*.08);G.phot=0;
-  if(k===3){G.phot=1;const w=22+b.length*1.4,o=G.bees.filter(e=>!e.gone&&e.y<p.y&&e.y>-15&&e.born<=G.wt&&!faded(e)&&Math.abs(e.x-p.x)<rad(e)*.7+w*.5).sort((a,c)=>c.y-a.y);let f=B/fast*.38*dt;for(const e of o){const h=e.hit;hitBee(e,f*(['wasp','spider'].includes(e.p)?1.6:1));if(R()>.15)e.hit=h;f*=.8}if(G.boss&&Math.abs(G.boss.x-p.x)<50&&G.boss.y<p.y)hitBoss(f*.28,1);if((G.fire-=dt)<=0){G.fire=.2;G.fn++;S.zap();const e=o[0];if(e&&!e.gone)onHit({d:B*.1},e,e.x,e.y)}side(hv);return}
+  if(k===3){G.phot=1;const w=22+b.length*1.4,o=G.bees.filter(e=>!e.gone&&e.y<p.y&&e.y>-15&&e.born<=G.wt&&!faded(e)&&Math.abs(e.x-p.x)<rad(e)*.7+w*.5).sort((a,c)=>c.y-a.y);let f=B/fast*.5*dt;for(const e of o){const h=e.hit;hitBee(e,f*(['wasp','spider'].includes(e.p)?1.6:1));if(R()>.15)e.hit=h;f*=.8}if(G.boss&&Math.abs(G.boss.x-p.x)<50&&G.boss.y<p.y)hitBoss(f*.8,1);if((G.fire-=dt)<=0){G.fire=.2;G.fn++;S.zap();const e=o[0];if(e&&!e.gone)onHit({d:B*.1},e,e.x,e.y);side(hv)}return}
   if((G.fire-=dt)>0)return;G.fn++;S.zap();
   if(k===2){G.fire=fast*2.7;const n=1+(b.length/3|0);for(let i=0;i<n;i++){const u=i-(n-1)/2;shot(p.x+u*20,p.y-38,{cb:1,d:B*2.4/n,vx:u*38,pc:1})}}
   else if(k===4){G.fire=fast*1.5;const n=2+(b.length/3|0);for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.34+R(-.05,.05);shot(p.x,p.y-34,{nt:4,fr:0,d:B*.8/n,vx:Math.sin(a)*600,vy:-Math.cos(a)*600})}}
